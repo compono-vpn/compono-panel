@@ -23,7 +23,7 @@ env:
   OWNER: compono-vpn
 
 jobs:
-  typecheck:
+  check:
     runs-on: docker
     container:
       image: node:22-bookworm
@@ -34,27 +34,13 @@ jobs:
           if [ -n "${GITHUB_HEAD_REF:-}" ]; then git checkout -q "origin/${GITHUB_HEAD_REF}"; else git checkout -q "$GITHUB_SHA"; fi
       - name: npm ci
         run: npm ci
-      - name: npm run typecheck
-        run: npm run typecheck
-
-  lint:
-    runs-on: docker
-    container:
-      image: node:22-bookworm
-    steps:
-      - name: checkout
-        run: |
-          git clone "https://${{ secrets.REGISTRY_USER }}:${{ secrets.REGISTRY_TOKEN }}@git.bdtfs.com/${GITHUB_REPOSITORY}.git" .
-          if [ -n "${GITHUB_HEAD_REF:-}" ]; then git checkout -q "origin/${GITHUB_HEAD_REF}"; else git checkout -q "$GITHUB_SHA"; fi
-      - name: npm ci
-        run: npm ci
-      - name: npm run lint
-        run: npm run lint
+      - name: checks
+        run: bash scripts/check.sh
 
   version:
     runs-on: docker
     if: github.event_name != 'pull_request'
-    needs: [typecheck, lint]
+    needs: [check]
     container:
       image: docker:27-cli
     outputs:

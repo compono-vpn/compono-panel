@@ -148,3 +148,4 @@ scripts/**
 public/assets/**
 
 .idea
+.claude/settings.local.json
